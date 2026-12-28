@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="FantNEL2.Desktop/FantNEL2.Desktop.csproj" />
+  <Project Path="Nirvana.Common/Nirvana.Common.csproj" />
+  <Project Path="Nirvana.Development/Nirvana.Development.csproj" />
+  <Project Path="Nirvana.Main/Nirvana.Main.csproj" />
+  <Project Path="Nirvana.Services/Nirvana.Services.csproj" />
+</Solution>

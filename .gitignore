@@ -1,0 +1,12 @@
+# .NET build output
+/FantNEL2/**/bin/
+/FantNEL2/**/obj/
+
+# Frontend dependencies & lockfile
+/fantnel-src/node_modules/
+/fantnel-src/package-lock.json
+/fantnel-src/dist/
+
+# IDE
+/.idea/
+/FantNEL2/.idea/

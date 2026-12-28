@@ -1,0 +1,24 @@
+<Project>
+  <!-- https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageVersion Include="DotNetty.Buffers" Version="0.7.6" />
+    <PackageVersion Include="DotNetty.Codecs" Version="0.7.6" />
+    <PackageVersion Include="DotNetty.Common" Version="0.7.6" />
+    <PackageVersion Include="DotNetty.Handlers" Version="0.7.6" />
+    <PackageVersion Include="DotNetty.Transport" Version="0.7.6" />
+    <PackageVersion Include="Downloader" Version="7.1.0" />
+    <PackageVersion Include="EmbedIO" Version="3.5.2" />
+    <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
+    <PackageVersion Include="OpenTl.Netty.Socks" Version="1.0.2" />
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
+    <PackageVersion Include="Serilog.Sinks.Console.LogThemes" Version="0.4.0" />
+    <PackageVersion Include="SharpCompress" Version="0.50.12" />
+    <PackageVersion Include="SharpSevenZip" Version="2.0.137" />
+    <PackageVersion Include="SharpZipLib" Version="1.4.2" />
+  </ItemGroup>
+</Project>

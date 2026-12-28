@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="../Nirvana.Common/Nirvana.Common.csproj" />
+      <ProjectReference Include="../Nirvana.Main/Nirvana.Main.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="EmbedIO" />
+      <PackageReference Include="Serilog" />
+      <PackageReference Include="Serilog.Sinks.Console" />
+      <PackageReference Include="Serilog.Sinks.Console.LogThemes" />
+    </ItemGroup>
+
+</Project>

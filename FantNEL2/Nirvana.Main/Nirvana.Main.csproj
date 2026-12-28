@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="../Nirvana.Common/Nirvana.Common.csproj" />
+      <ProjectReference Include="../Nirvana.Development/Nirvana.Development.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="BouncyCastle.Cryptography" />
+      <PackageReference Include="DotNetty.Buffers" />
+      <PackageReference Include="DotNetty.Codecs" />
+      <PackageReference Include="DotNetty.Common" />
+      <PackageReference Include="DotNetty.Handlers" />
+      <PackageReference Include="DotNetty.Transport" />
+      <PackageReference Include="OpenTl.Netty.Socks" />
+      <PackageReference Include="SharpCompress" />
+      <PackageReference Include="SharpSevenZip" />
+    </ItemGroup>
+
+</Project>

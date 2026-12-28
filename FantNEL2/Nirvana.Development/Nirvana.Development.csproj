@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="DotNetty.Buffers" />
+      <PackageReference Include="DotNetty.Common" />
+      <PackageReference Include="DotNetty.Transport" />
+      <PackageReference Include="JetBrains.Annotations" />
+      <PackageReference Include="Serilog" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Packet/Login/Client/" />
+    </ItemGroup>
+
+
+</Project>

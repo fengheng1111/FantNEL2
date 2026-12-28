@@ -1,0 +1,518 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   FantNEL2 · 柔和 macOS 原生风设计系统
+   主题：default（原生浅色） / midnight（午夜深色） / aurora（极光夜紫） / light（暖光浅色）
+   ========================================================================== */
+
+@theme {
+  /* 默认主题：macOS 原生浅色 */
+  --color-fant-bg: #f2f2f7;
+  --color-fant-bg-soft: rgba(244, 244, 248, 0.86);
+  --color-fant-on-accent: #ffffff;
+  --color-fant-panel: #ffffff;
+  --color-fant-panel-2: #f5f5f9;
+  --color-fant-border: rgba(60, 60, 67, 0.16);
+  --color-fant-border-soft: rgba(60, 60, 67, 0.09);
+
+  --color-fant-text: #1d1d1f;
+  --color-fant-text-dim: #5c5c63;
+  --color-fant-text-mute: #8e8e93;
+
+  --color-fant-cyan: #007aff;
+  --color-fant-cyan-soft: #3395ff;
+  --color-fant-violet: #a049cf;
+  --color-fant-violet-soft: #b96ee0;
+  --color-fant-emerald: #248a3d;
+  --color-fant-amber: #b25000;
+  --color-fant-rose: #d70015;
+
+  --color-fant-close: #ff5f57;
+  --color-fant-min: #febc2e;
+  --color-fant-max: #28c840;
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC', 'Helvetica Neue',
+    'Noto Sans SC', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:
+    'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+
+  --radius-0.75: 3px;
+  --radius-1: 4px;
+  --radius-1.25: 5px;
+  --radius-1.5: 6px;
+  --radius-2: 8px;
+  --radius-2.5: 10px;
+  --radius-3: 12px;
+  --radius-3.5: 14px;
+  --radius-4: 16px;
+  --radius-4.5: 18px;
+  --radius-5: 20px;
+  --radius-6: 22px;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --surface-glass-1: rgba(255, 255, 255, 0.9);
+  --surface-glass-2: rgba(249, 249, 251, 0.9);
+  --surface-nav-1: rgba(255, 255, 255, 0.82);
+  --surface-nav-2: rgba(245, 245, 249, 0.82);
+  --tint-weak: rgba(120, 120, 128, 0.06);
+  --tint: rgba(120, 120, 128, 0.1);
+  --tint-strong: rgba(120, 120, 128, 0.15);
+  --tint-stronger: rgba(120, 120, 128, 0.22);
+  --surface-modal-1: rgba(255, 255, 255, 0.97);
+  --surface-modal-2: rgba(247, 247, 250, 0.97);
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 6px 20px rgba(16, 24, 40, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(16, 24, 40, 0.05), 0 14px 36px rgba(16, 24, 40, 0.1);
+  --shadow-float: 0 1px 2px rgba(16, 24, 40, 0.06), 0 10px 30px rgba(16, 24, 40, 0.14);
+  --shadow-modal: 0 2px 6px rgba(16, 24, 40, 0.06), 0 28px 80px rgba(16, 24, 40, 0.22);
+}
+
+:root {
+  color-scheme: light;
+  --log-info: #1d6fe0;
+  --log-warning: #b25000;
+  --log-error: #d70015;
+  --log-fatal: #8e0010;
+  --log-debug: #0b7285;
+}
+
+/* 午夜：macOS 深色石墨 */
+:root[data-theme='midnight'] {
+  color-scheme: dark;
+  --color-fant-bg: #161618;
+  --color-fant-bg-soft: rgba(30, 30, 32, 0.84);
+  --color-fant-on-accent: #ffffff;
+  --color-fant-panel: #242426;
+  --color-fant-panel-2: #2c2c2e;
+  --color-fant-border: rgba(255, 255, 255, 0.14);
+  --color-fant-border-soft: rgba(255, 255, 255, 0.08);
+
+  --color-fant-text: #f5f5f7;
+  --color-fant-text-dim: #a1a1a6;
+  --color-fant-text-mute: #6e6e73;
+
+  --color-fant-cyan: #0a84ff;
+  --color-fant-cyan-soft: #64b5ff;
+  --color-fant-violet: #bf5af2;
+  --color-fant-violet-soft: #d9a2f7;
+  --color-fant-emerald: #30d158;
+  --color-fant-amber: #ff9f0a;
+  --color-fant-rose: #ff453a;
+
+  --surface-glass-1: rgba(44, 44, 46, 0.9);
+  --surface-glass-2: rgba(36, 36, 38, 0.9);
+  --surface-nav-1: rgba(44, 44, 46, 0.86);
+  --surface-nav-2: rgba(36, 36, 38, 0.86);
+  --tint-weak: rgba(255, 255, 255, 0.045);
+  --tint: rgba(255, 255, 255, 0.07);
+  --tint-strong: rgba(255, 255, 255, 0.11);
+  --tint-stronger: rgba(255, 255, 255, 0.16);
+  --surface-modal-1: rgba(48, 48, 52, 0.97);
+  --surface-modal-2: rgba(38, 38, 42, 0.97);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --shadow-modal: 0 30px 90px rgba(0, 0, 0, 0.6);
+
+  --log-info: #5aa7ff;
+  --log-warning: #ffb340;
+  --log-error: #ff6b61;
+  --log-fatal: #ff3d33;
+  --log-debug: #64d2ff;
+}
+
+/* 极光：柔和夜紫 */
+:root[data-theme='aurora'] {
+  color-scheme: dark;
+  --color-fant-bg: #14111c;
+  --color-fant-bg-soft: rgba(28, 23, 40, 0.86);
+  --color-fant-on-accent: #16101f;
+  --color-fant-panel: #201a2e;
+  --color-fant-panel-2: #2a2239;
+  --color-fant-border: rgba(216, 196, 255, 0.16);
+  --color-fant-border-soft: rgba(216, 196, 255, 0.09);
+
+  --color-fant-text: #f2edfb;
+  --color-fant-text-dim: #b6abcc;
+  --color-fant-text-mute: #81759b;
+
+  --color-fant-cyan: #64d2ff;
+  --color-fant-cyan-soft: #9ae2ff;
+  --color-fant-violet: #c39bff;
+  --color-fant-violet-soft: #dcc2ff;
+  --color-fant-emerald: #5eead4;
+  --color-fant-amber: #fbbf24;
+  --color-fant-rose: #fb7185;
+
+  --surface-glass-1: rgba(40, 31, 57, 0.9);
+  --surface-glass-2: rgba(32, 26, 46, 0.9);
+  --surface-nav-1: rgba(40, 31, 57, 0.86);
+  --surface-nav-2: rgba(32, 26, 46, 0.86);
+  --tint-weak: rgba(230, 214, 255, 0.05);
+  --tint: rgba(230, 214, 255, 0.08);
+  --tint-strong: rgba(230, 214, 255, 0.12);
+  --tint-stronger: rgba(230, 214, 255, 0.18);
+  --surface-modal-1: rgba(44, 35, 62, 0.97);
+  --surface-modal-2: rgba(34, 27, 48, 0.97);
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 28px rgba(6, 3, 14, 0.4);
+  --shadow-card-hover: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 16px 40px rgba(6, 3, 14, 0.52);
+  --shadow-float: 0 12px 40px rgba(6, 3, 14, 0.55);
+  --shadow-modal: 0 30px 90px rgba(6, 3, 14, 0.65);
+
+  --log-info: #8ae0ff;
+  --log-warning: #fbbf24;
+  --log-error: #fb7185;
+  --log-fatal: #f43f5e;
+  --log-debug: #c39bff;
+}
+
+/* 暖光：纸张质感的暖色浅色 */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-fant-bg: #f4f1ea;
+  --color-fant-bg-soft: rgba(250, 247, 241, 0.86);
+  --color-fant-on-accent: #ffffff;
+  --color-fant-panel: #fffdf9;
+  --color-fant-panel-2: #f5f0e5;
+  --color-fant-border: rgba(92, 74, 48, 0.18);
+  --color-fant-border-soft: rgba(92, 74, 48, 0.1);
+
+  --color-fant-text: #2b2620;
+  --color-fant-text-dim: #6f6555;
+  --color-fant-text-mute: #9b9080;
+
+  --color-fant-cyan: #0f766e;
+  --color-fant-cyan-soft: #14968b;
+  --color-fant-violet: #a8480a;
+  --color-fant-violet-soft: #c9642a;
+  --color-fant-emerald: #4d7c0f;
+  --color-fant-amber: #a8480a;
+  --color-fant-rose: #be123c;
+
+  --surface-glass-1: rgba(255, 253, 249, 0.92);
+  --surface-glass-2: rgba(248, 244, 236, 0.92);
+  --surface-nav-1: rgba(255, 253, 249, 0.86);
+  --surface-nav-2: rgba(246, 241, 232, 0.86);
+  --tint-weak: rgba(92, 74, 48, 0.05);
+  --tint: rgba(92, 74, 48, 0.09);
+  --tint-strong: rgba(92, 74, 48, 0.14);
+  --tint-stronger: rgba(92, 74, 48, 0.2);
+  --surface-modal-1: rgba(255, 253, 249, 0.97);
+  --surface-modal-2: rgba(247, 242, 233, 0.97);
+
+  --shadow-card: 0 1px 2px rgba(74, 52, 22, 0.05), 0 8px 22px rgba(74, 52, 22, 0.08);
+  --shadow-card-hover: 0 2px 4px rgba(74, 52, 22, 0.06), 0 16px 38px rgba(74, 52, 22, 0.13);
+  --shadow-float: 0 1px 2px rgba(74, 52, 22, 0.08), 0 12px 32px rgba(74, 52, 22, 0.16);
+  --shadow-modal: 0 2px 6px rgba(74, 52, 22, 0.08), 0 30px 84px rgba(74, 52, 22, 0.26);
+
+  --log-info: #1d6fe0;
+  --log-warning: #a8480a;
+  --log-error: #be123c;
+  --log-fatal: #8e0010;
+  --log-debug: #0f766e;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-fant-bg);
+  color: var(--color-fant-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+  letter-spacing: -0.005em;
+}
+
+input,
+textarea,
+[contenteditable='true'],
+.selectable {
+  user-select: text;
+}
+
+/* 可选中文本区域的选区 */
+.selectable ::selection,
+.selectable::selection,
+input::selection,
+textarea::selection {
+  background: color-mix(in srgb, var(--color-fant-cyan) 28%, transparent);
+}
+
+/* 所有 href 都会被运行时改名为 fu_href，失去 UA 的链接光标，这里补回 */
+a[fu_href] {
+  cursor: pointer;
+}
+
+/* 富文本（v-html）里的外链同样丢了 UA 默认样式，把强调色下划线补回；
+   限定在 .selectable 富文本容器内，避免影响侧边栏等内部路由链接 */
+.selectable a[fu_href] {
+  color: var(--color-fant-cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.selectable a[fu_href]:hover {
+  color: var(--color-fant-cyan-soft);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-fant-text-mute) 32%, transparent);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-fant-text-mute) 55%, transparent);
+  background-clip: content-box;
+  border: 2px solid transparent;
+}
+
+::placeholder {
+  color: var(--color-fant-text-mute);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--color-fant-cyan) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   工具类
+   ========================================================================== */
+
+@utility glass-panel {
+  background: var(--color-fant-panel);
+  border: 1px solid var(--color-fant-border-soft);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+@utility glow-cyan {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-fant-cyan) 30%, transparent),
+    0 8px 24px color-mix(in srgb, var(--color-fant-cyan) 22%, transparent);
+}
+
+@utility glow-violet {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-fant-violet) 30%, transparent),
+    0 8px 24px color-mix(in srgb, var(--color-fant-violet) 22%, transparent);
+}
+
+@utility card-elevated {
+  background: var(--color-fant-panel);
+  border: 1px solid var(--color-fant-border-soft);
+  box-shadow: var(--shadow-card);
+}
+
+@utility material {
+  background: var(--surface-glass-1);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+}
+
+@utility hide-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-fant-cyan) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-fant-cyan) 5%, transparent) 1px, transparent 1px);
+  background-size: 36px 36px;
+  background-position: -1px -1px;
+}
+
+/* 柔和的环境光背景（替代原有霓虹极光） */
+.bg-aurora::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(900px 520px at 8% -6%, color-mix(in srgb, var(--color-fant-cyan) 9%, transparent), transparent 62%),
+    radial-gradient(760px 480px at 96% 104%, color-mix(in srgb, var(--color-fant-violet) 8%, transparent), transparent 64%),
+    radial-gradient(620px 420px at 78% 4%, color-mix(in srgb, var(--color-fant-emerald) 5%, transparent), transparent 62%);
+}
+
+.text-gradient-cyan {
+  background: linear-gradient(135deg, var(--color-fant-cyan) 0%, var(--color-fant-violet) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================================================
+   组件级基础样式
+   ========================================================================== */
+
+@layer components {
+  /* 输入框：macOS 风格 —— 白底/浅色面、细描边、聚焦蓝色光环 */
+  .fant-input {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--color-fant-panel);
+    border: 1px solid var(--color-fant-border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: var(--color-fant-text);
+    font-size: 13px;
+    line-height: 20px;
+    font-family: inherit;
+    outline: none;
+    transition:
+      border-color 0.16s ease,
+      box-shadow 0.16s ease,
+      background 0.16s ease;
+  }
+
+  input.fant-input,
+  select.fant-input {
+    height: 40px;
+  }
+
+  textarea.fant-input {
+    height: auto;
+  }
+
+  .fant-input:hover {
+    border-color: color-mix(in srgb, var(--color-fant-text-mute) 55%, transparent);
+  }
+
+  .fant-input:focus {
+    border-color: var(--color-fant-cyan);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--color-fant-cyan) 20%, transparent);
+  }
+
+  .fant-input:disabled {
+    opacity: 0.6;
+  }
+
+  .fant-input option {
+    background-color: var(--color-fant-panel);
+    color: var(--color-fant-text);
+  }
+
+  select.fant-input,
+  .line-select {
+    color-scheme: light;
+  }
+
+  :root[data-theme='midnight'] select.fant-input,
+  :root[data-theme='midnight'] .line-select,
+  :root[data-theme='aurora'] select.fant-input,
+  :root[data-theme='aurora'] .line-select {
+    color-scheme: dark;
+  }
+
+  /* 弹窗遮罩与面板 */
+  .fant-overlay {
+    background: rgba(12, 14, 22, 0.34);
+    backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+  }
+
+  :root[data-theme='midnight'] .fant-overlay,
+  :root[data-theme='aurora'] .fant-overlay {
+    background: rgba(0, 0, 0, 0.5);
+  }
+
+  .fant-modal {
+    background: var(--surface-modal-1);
+    border: 1px solid var(--color-fant-border-soft);
+    border-radius: 20px;
+    box-shadow: var(--shadow-modal);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+  }
+
+  .fant-divider {
+    height: 1px;
+    background: var(--color-fant-border-soft);
+  }
+
+  /* 小标签：胶囊/圆角矩形 */
+  .fant-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  /* 品牌应用图标：固定品牌色，不随主题变化 */
+  .brand-mark {
+    background: linear-gradient(135deg, #0a84ff 0%, #7c5cff 52%, #af52de 100%);
+    color: #ffffff;
+  }
+}
+
+/* 网易 SDK 消息中的 <ntsdk> 自定义元素，自动渲染为按钮 */
+ntsdk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--color-fant-cyan);
+  color: var(--color-fant-on-accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+ntsdk:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-fant-cyan) 24%, transparent);
+}
+
+ntsdk:focus-visible {
+  outline: 2px solid var(--color-fant-cyan);
+  outline-offset: 2px;
+}

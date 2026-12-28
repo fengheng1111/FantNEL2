@@ -1,0 +1,53 @@
+{
+  "name": "fantnel2",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/vue-fontawesome": "^3.3.3",
+    "@vueuse/core": "^15.0.0",
+    "@vueuse/head": "^2.0.0",
+    "axios": "^1.21.0",
+    "framer-motion": "^14.9.1",
+    "motion-v": "^2.11.0",
+    "qrcode.vue": "^3.11.1",
+    "vue": "^3.5.45",
+    "vue-clipboard3": "^2.0.0",
+    "vue-router": "^5.4.0",
+    "vue3-geetest": "^1.0.21"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "@tsconfig/node24": "^24.0.5",
+    "@types/node": "^26.6.6",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-oxlint": "~1.90.0",
+    "eslint-plugin-vue": "~10.12.0",
+    "jiti": "^2.7.0",
+    "npm-run-all2": "^9.0.4",
+    "oxlint": "~1.90.0",
+    "prettier": "3.9.10",
+    "tailwindcss": "^4.3.4",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.6",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vue-eslint-parser": "^10.4.1",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  }
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <ApplicationManifest>app.manifest</ApplicationManifest>
+        <ApplicationIcon>Assets/AppIcon.ico</ApplicationIcon>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Nirvana.Services\Nirvana.Services.csproj" />
+        <ProjectReference Include="../Nirvana.Main/Nirvana.Main.csproj" />
+        <ProjectReference Include="../Nirvana.Common/Nirvana.Common.csproj" />
+    </ItemGroup>
+
+</Project>
