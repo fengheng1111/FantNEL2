@@ -117,7 +117,7 @@ function back() {
             <div class="flex items-center gap-1.5"><FontAwesomeIcon :icon="faCalendar" /> {{ detail.plugin.createdAt }}</div>
             <div class="flex items-center gap-1.5"><FontAwesomeIcon :icon="faDownload" /> {{ formatCount(detail.plugin.downloadCount) }}</div>
           </div>
-          <p class="m-0 mt-4 whitespace-pre-line text-[13px] leading-relaxed text-fant-text-dim selectable">{{ detail.plugin.description }}</p>
+          <div class="plugin-desc m-0 mt-4 text-[13px] leading-relaxed text-fant-text-dim selectable" v-html="detail.plugin.description" />
         </GlassCard>
 
         <div class="flex flex-col gap-4">
@@ -158,6 +158,126 @@ function back() {
 </template>
 
 <style scoped>
+/* 详情页富文本描述排版（Tailwind preflight 重置了默认样式，这里补回） */
+.plugin-desc {
+  word-break: break-word;
+}
+.plugin-desc :deep(p) {
+  margin: 0 0 0.65em;
+}
+.plugin-desc :deep(p:last-child) {
+  margin-bottom: 0;
+}
+.plugin-desc :deep(h1),
+.plugin-desc :deep(h2),
+.plugin-desc :deep(h3),
+.plugin-desc :deep(h4),
+.plugin-desc :deep(h5),
+.plugin-desc :deep(h6) {
+  margin: 1em 0 0.5em;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-fant-text);
+}
+.plugin-desc :deep(h1) {
+  font-size: 1.5em;
+}
+.plugin-desc :deep(h2) {
+  font-size: 1.3em;
+}
+.plugin-desc :deep(h3) {
+  font-size: 1.15em;
+}
+.plugin-desc :deep(h4),
+.plugin-desc :deep(h5),
+.plugin-desc :deep(h6) {
+  font-size: 1em;
+}
+.plugin-desc :deep(h1:first-child),
+.plugin-desc :deep(h2:first-child),
+.plugin-desc :deep(h3:first-child) {
+  margin-top: 0;
+}
+.plugin-desc :deep(ul),
+.plugin-desc :deep(ol) {
+  margin: 0 0 0.65em;
+  padding-left: 1.4em;
+}
+.plugin-desc :deep(ul) {
+  list-style: disc;
+}
+.plugin-desc :deep(ol) {
+  list-style: decimal;
+}
+.plugin-desc :deep(li) {
+  margin: 0.25em 0;
+}
+.plugin-desc :deep(a) {
+  color: var(--color-fant-cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.plugin-desc :deep(strong),
+.plugin-desc :deep(b) {
+  font-weight: 600;
+  color: var(--color-fant-text);
+}
+.plugin-desc :deep(em) {
+  font-style: italic;
+}
+.plugin-desc :deep(code) {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--tint-weak);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+}
+.plugin-desc :deep(pre) {
+  margin: 0 0 0.65em;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--color-fant-border-soft);
+  border-radius: 8px;
+  background: var(--tint-weak);
+}
+.plugin-desc :deep(pre code) {
+  padding: 0;
+  background: none;
+}
+.plugin-desc :deep(blockquote) {
+  margin: 0 0 0.65em;
+  padding-left: 10px;
+  border-left: 3px solid var(--color-fant-border);
+  color: var(--color-fant-text-mute);
+}
+.plugin-desc :deep(img) {
+  max-width: 100%;
+  height: auto;
+  margin: 0.5em 0;
+  border-radius: 8px;
+}
+.plugin-desc :deep(hr) {
+  margin: 1em 0;
+  border: 0;
+  border-top: 1px solid var(--color-fant-border-soft);
+}
+.plugin-desc :deep(table) {
+  width: 100%;
+  margin: 0 0 0.65em;
+  border-collapse: collapse;
+}
+.plugin-desc :deep(th),
+.plugin-desc :deep(td) {
+  padding: 5px 8px;
+  border: 1px solid var(--color-fant-border-soft);
+  text-align: left;
+}
+.plugin-desc :deep(th) {
+  background: var(--tint-weak);
+  font-weight: 600;
+  color: var(--color-fant-text);
+}
+
 @media (max-width: 768px) {
   .plugin-layout {
     grid-template-columns: 1fr !important;

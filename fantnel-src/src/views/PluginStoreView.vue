@@ -72,9 +72,47 @@ function open(item: PluginInfo) {
               {{ formatCount(p.downloadCount) }}
             </div>
           </div>
-          <p class="m-0 line-clamp-2 text-xs leading-relaxed text-fant-text-dim selectable">{{ p.description }}</p>
+          <div class="plugin-desc m-0 line-clamp-2 text-xs leading-relaxed text-fant-text-dim selectable" v-html="p.description" />
         </GlassCard>
       </motion.div>
     </motion.div>
   </PageShell>
 </template>
+
+<style scoped>
+/* 卡片中的富文本描述行内化，避免块级标签破坏两行截断 */
+.plugin-desc :deep(p),
+.plugin-desc :deep(div),
+.plugin-desc :deep(h1),
+.plugin-desc :deep(h2),
+.plugin-desc :deep(h3),
+.plugin-desc :deep(h4),
+.plugin-desc :deep(h5),
+.plugin-desc :deep(h6),
+.plugin-desc :deep(li),
+.plugin-desc :deep(blockquote) {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+.plugin-desc :deep(p)::after,
+.plugin-desc :deep(div)::after,
+.plugin-desc :deep(li)::after,
+.plugin-desc :deep(blockquote)::after {
+  content: ' ';
+}
+.plugin-desc :deep(ul),
+.plugin-desc :deep(ol) {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plugin-desc :deep(br),
+.plugin-desc :deep(img) {
+  display: none;
+}
+</style>
