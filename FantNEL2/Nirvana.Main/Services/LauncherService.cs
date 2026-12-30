@@ -465,6 +465,9 @@ public class LauncherService : GameSetupService
         });
         // 等待代理绑定完成，绑定失败会抛出异常并终止启动流程
         await interceptorService.CreateInterceptorAsync();
+        var accountType = Launcher.GetAccount().Type;
+        Log.Information("代理账号信息: 角色={Role}, 账号类型={AccountType}, 渠道={Channel}, 目标={Host}:{Port}, 模组数={ModCount}",
+            Launcher.CharacterName, accountType, accountType.Contains("4399") ? "4399pc" : "netease", Launcher.ServerIp, Launcher.ServerPort, modList.Length);
 
         // 创建代理与结束请求可能并发，在状态锁内确认是否已被结束
         bool cancelled;

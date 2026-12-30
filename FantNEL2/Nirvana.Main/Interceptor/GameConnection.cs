@@ -105,7 +105,7 @@ public class GameConnection(EntityGameInterceptor gameInterceptor, InterceptorSe
 
             ServerChannel = await bootstrap.ConnectAsync(GameInterceptor.ServerIp, GameInterceptor.ServerPort).ConfigureAwait(false);
             ClientChannel = clientChannel;
-            Log.Information("Connect Success {LogTag}", GameInterceptor.GetLogTag());
+            Log.Information("Connect Success {LogTag} Remote: {@RemoteAddress}", GameInterceptor.GetLogTag(), ServerChannel.RemoteAddress);
 
             // 触发连接激活事件，返回 true 表示连接被事件或插件拦截，需要以 Plugin 模式关闭
             if (EventsManager.TriggerEvent<ConnectionActiveAttribute>(GameInterceptor.ServerId, this))
