@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using Nirvana.Development.Enums;
 using Nirvana.Development.Packet;
 using Nirvana.Main.Interceptor;
 using Serilog;
@@ -25,6 +28,58 @@ public static class EventManager
     private static readonly ConcurrentDictionary<(MethodInfo Method, Type AttributeType), bool> EventMethodCache = new();
 
     /**
+     * 数据包事件缓存键：连接状态、方向、包 ID、协议版本与游戏 ID
+     */
+    private readonly record struct PacketHandlerKey(EnumConnectionState State, EnumPacketDirection Direction, int PacketId, EnumProtocolVersion Version, string? GameId);
+
+    /**
+     * 原始数据包事件缓存键：连接状态、方向、协议版本与游戏 ID
+     */
+    private readonly record struct RawHandlerKey(EnumConnectionState State, EnumPacketDirection Direction, EnumProtocolVersion Version, string? GameId);
+
+    /**
+     * 已匹配的事件方法条目
+     */
+    private sealed class HandlerEntry(MethodInfo method, Type type)
+    {
+        /**
+         * 事件方法
+         */
+        public MethodInfo Method { get; } = method;
+
+        /**
+         * 事件方法所属类型
+         */
+        public Type Type { get; } = type;
+    }
+
+    /**
+     * 单个程序集或类型的事件方法索引
+     */
+    private sealed class EventHandlerIndex
+    {
+        /**
+         * 数据包事件方法缓存
+         */
+        public ConcurrentDictionary<PacketHandlerKey, HandlerEntry[]> PacketHandlers { get; } = new();
+
+        /**
+         * 原始数据包事件方法缓存
+         */
+        public ConcurrentDictionary<RawHandlerKey, HandlerEntry[]> RawHandlers { get; } = new();
+    }
+
+    /**
+     * 插件程序集事件方法索引缓存：按程序集缓存，避免每个数据包反射扫描全部类型与方法
+     */
+    private static readonly ConditionalWeakTable<Assembly, EventHandlerIndex> AssemblyIndexes = new();
+
+    /**
+     * 内置类型事件方法索引缓存
+     */
+    private static readonly ConditionalWeakTable<Type, EventHandlerIndex> TypeIndexes = new();
+
+    /**
      * 触发事件：遍历所有启用插件，调用标注了事件特性的方法
      * @param parameters 事件参数
      * @param T 事件特性的类型
@@ -33,6 +88,211 @@ public static class EventManager
     public static bool TriggerEvent<T>(params object?[] parameters) where T : Attribute
     {
         return PluginsManager.GetPluginStates().Any(pluginState => ProcessPlugin<T>(pluginState, parameters));
+    }
+
+    /**
+     * 触发插件的数据包事件方法：使用缓存的方法索引，避免每个数据包反射扫描整个插件程序集
+     * @param pluginState 插件状态
+     * @param connectionState 连接状态
+     * @param direction 数据包方向
+     * @param packetId 数据包 ID
+     * @param gameId 游戏 ID
+     * @param protocolVersion 协议版本
+     * @param parameters 事件参数
+     * @return 是否已由某个事件方法处理（返回 true 时停止后续处理）
+     */
+    public static bool ProcessPacketEvent(PluginState? pluginState, EnumConnectionState connectionState, EnumPacketDirection direction, int packetId, string? gameId, EnumProtocolVersion protocolVersion, object?[] parameters)
+    {
+        if (pluginState is null)
+        {
+            return false;
+        }
+        var index = AssemblyIndexes.GetValue(pluginState.Assembly, _ => new EventHandlerIndex());
+        var key = new PacketHandlerKey(connectionState, direction, packetId, protocolVersion, gameId);
+        var handlers = index.PacketHandlers.GetOrAdd(key, _ => BuildPacketHandlers(GetTypesSafe(pluginState), key));
+        return InvokeHandlers(handlers, parameters);
+    }
+
+    /**
+     * 触发内置类型的数据包事件方法：使用缓存的方法索引
+     * @param type 要处理的类型
+     * @param connectionState 连接状态
+     * @param direction 数据包方向
+     * @param packetId 数据包 ID
+     * @param gameId 游戏 ID
+     * @param protocolVersion 协议版本
+     * @param parameters 事件参数
+     * @return 是否已由某个事件方法处理（返回 true 时停止后续处理）
+     */
+    public static bool ProcessPacketEvent(Type? type, EnumConnectionState connectionState, EnumPacketDirection direction, int packetId, string? gameId, EnumProtocolVersion protocolVersion, object?[] parameters)
+    {
+        if (type is null)
+        {
+            return false;
+        }
+        var index = TypeIndexes.GetValue(type, _ => new EventHandlerIndex());
+        var key = new PacketHandlerKey(connectionState, direction, packetId, protocolVersion, gameId);
+        var handlers = index.PacketHandlers.GetOrAdd(key, _ => BuildPacketHandlers([type], key));
+        return InvokeHandlers(handlers, parameters);
+    }
+
+    /**
+     * 触发插件的原始数据包事件方法：使用缓存的方法索引，避免每个数据包反射扫描整个插件程序集
+     * @param pluginState 插件状态
+     * @param connectionState 连接状态
+     * @param direction 数据包方向
+     * @param gameId 游戏 ID
+     * @param protocolVersion 协议版本
+     * @param parameters 事件参数
+     * @return 是否已由某个事件方法处理（返回 true 时停止后续处理）
+     */
+    public static bool ProcessRawPacketEvent(PluginState? pluginState, EnumConnectionState connectionState, EnumPacketDirection direction, string? gameId, EnumProtocolVersion protocolVersion, object?[] parameters)
+    {
+        if (pluginState is null)
+        {
+            return false;
+        }
+        var index = AssemblyIndexes.GetValue(pluginState.Assembly, _ => new EventHandlerIndex());
+        var key = new RawHandlerKey(connectionState, direction, protocolVersion, gameId);
+        var handlers = index.RawHandlers.GetOrAdd(key, _ => BuildRawHandlers(GetTypesSafe(pluginState), key));
+        return InvokeHandlers(handlers, parameters);
+    }
+
+    /**
+     * 触发内置类型的原始数据包事件方法：使用缓存的方法索引
+     * @param type 要处理的类型
+     * @param connectionState 连接状态
+     * @param direction 数据包方向
+     * @param gameId 游戏 ID
+     * @param protocolVersion 协议版本
+     * @param parameters 事件参数
+     * @return 是否已由某个事件方法处理（返回 true 时停止后续处理）
+     */
+    public static bool ProcessRawPacketEvent(Type? type, EnumConnectionState connectionState, EnumPacketDirection direction, string? gameId, EnumProtocolVersion protocolVersion, object?[] parameters)
+    {
+        if (type is null)
+        {
+            return false;
+        }
+        var index = TypeIndexes.GetValue(type, _ => new EventHandlerIndex());
+        var key = new RawHandlerKey(connectionState, direction, protocolVersion, gameId);
+        var handlers = index.RawHandlers.GetOrAdd(key, _ => BuildRawHandlers([type], key));
+        return InvokeHandlers(handlers, parameters);
+    }
+
+    /**
+     * 构建匹配的数据包事件方法列表
+     * @param types 要扫描的类型集合
+     * @param key 数据包事件缓存键
+     * @return 匹配的事件方法列表
+     */
+    private static HandlerEntry[] BuildPacketHandlers(IEnumerable<Type> types, PacketHandlerKey key)
+    {
+        var handlers = new List<HandlerEntry>();
+        foreach (var type in types)
+        {
+            // 跳过泛型类型
+            if (type.ContainsGenericParameters)
+            {
+                continue;
+            }
+            foreach (var method in type.GetMethods(Flags))
+            {
+                // 跳过泛型方法
+                if (method.ContainsGenericParameters)
+                {
+                    continue;
+                }
+                var attribute = GetAttribute<PacketAttribute>(method);
+                if (attribute is null ||
+                    attribute.ConnectionState != key.State ||
+                    attribute.Direction != key.Direction ||
+                    attribute.PacketId != key.PacketId ||
+                    !MatchesProtocol(attribute.ProtocolVersions, key.Version))
+                {
+                    continue;
+                }
+                if (key.GameId is not null && !MatchesGameId(type, method, key.GameId))
+                {
+                    continue;
+                }
+                handlers.Add(new HandlerEntry(method, type));
+            }
+        }
+        return [.. handlers];
+    }
+
+    /**
+     * 构建匹配的原始数据包事件方法列表
+     * @param types 要扫描的类型集合
+     * @param key 原始数据包事件缓存键
+     * @return 匹配的事件方法列表
+     */
+    private static HandlerEntry[] BuildRawHandlers(IEnumerable<Type> types, RawHandlerKey key)
+    {
+        var handlers = new List<HandlerEntry>();
+        foreach (var type in types)
+        {
+            // 跳过泛型类型
+            if (type.ContainsGenericParameters)
+            {
+                continue;
+            }
+            foreach (var method in type.GetMethods(Flags))
+            {
+                // 跳过泛型方法
+                if (method.ContainsGenericParameters)
+                {
+                    continue;
+                }
+                var attribute = GetAttribute<RawPacketAttribute>(method);
+                if (attribute is null ||
+                    attribute.ConnectionState != key.State ||
+                    attribute.Direction != key.Direction ||
+                    !MatchesProtocol(attribute.ProtocolVersions, key.Version))
+                {
+                    continue;
+                }
+                if (key.GameId is not null && !MatchesGameId(type, method, key.GameId))
+                {
+                    continue;
+                }
+                handlers.Add(new HandlerEntry(method, type));
+            }
+        }
+        return [.. handlers];
+    }
+
+    /**
+     * 判断协议版本数组是否匹配当前协议版本
+     * @param protocolVersions 特性声明的协议版本数组
+     * @param protocolVersion 当前协议版本
+     * @return 是否匹配
+     */
+    private static bool MatchesProtocol(EnumProtocolVersion[] protocolVersions, EnumProtocolVersion protocolVersion)
+    {
+        return protocolVersions.Length is 0 ||
+               protocolVersions.Contains(EnumProtocolVersion.All) ||
+               protocolVersions.Contains(protocolVersion);
+    }
+
+    /**
+     * 依次调用匹配的事件方法
+     * @param handlers 匹配的事件方法列表
+     * @param parameters 事件参数
+     * @return 是否已由某个事件方法处理（返回 true 时停止后续处理）
+     */
+    private static bool InvokeHandlers(HandlerEntry[] handlers, object?[] parameters)
+    {
+        foreach (var handler in handlers)
+        {
+            var result = InvokeMethod(handler.Type, handler.Method, parameters);
+            if (result is true)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

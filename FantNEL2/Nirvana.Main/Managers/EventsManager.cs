@@ -52,10 +52,23 @@ public static class EventsManager
     {
         lock (PacketLock)
         {
-            return TriggerEvent<PacketAttribute>(
-                gameId,
-                attribute => Matches(attribute, connectionState, direction, packetId, protocolVersion),
-                parameters);
+            // 先触发内置事件
+            foreach (var systemEvent in SystemEvents)
+            {
+                if (EventManager.ProcessPacketEvent(systemEvent, connectionState, direction, packetId, gameId, protocolVersion, parameters))
+                {
+                    return true;
+                }
+            }
+            // 再触发插件事件
+            foreach (var pluginState in PluginsManager.GetPluginStates())
+            {
+                if (EventManager.ProcessPacketEvent(pluginState, connectionState, direction, packetId, gameId, protocolVersion, parameters))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
@@ -72,12 +85,23 @@ public static class EventsManager
     {
         lock (PacketLock)
         {
-            return TriggerEvent<RawPacketAttribute>(
-                gameId,
-                attribute => attribute.ConnectionState == connectionState &&
-                             attribute.Direction == direction &&
-                             (attribute.ProtocolVersions.Length is 0 || attribute.ProtocolVersions.Contains(EnumProtocolVersion.All) || attribute.ProtocolVersions.Contains(protocolVersion)),
-                parameters);
+            // 先触发内置事件
+            foreach (var systemEvent in SystemEvents)
+            {
+                if (EventManager.ProcessRawPacketEvent(systemEvent, connectionState, direction, gameId, protocolVersion, parameters))
+                {
+                    return true;
+                }
+            }
+            // 再触发插件事件
+            foreach (var pluginState in PluginsManager.GetPluginStates())
+            {
+                if (EventManager.ProcessRawPacketEvent(pluginState, connectionState, direction, gameId, protocolVersion, parameters))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 

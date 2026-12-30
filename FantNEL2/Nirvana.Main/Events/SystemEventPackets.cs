@@ -213,7 +213,11 @@ public static class SystemEventPackets
     public static void EventSPacketLoginSuccess(GameConnection gameConnection)
     {
         Log.Information("Login Success: {LogTag}", gameConnection.GameInterceptor.GetLogTag());
-        gameConnection.State = EnumConnectionState.Play;
+        // V1_20_6 及以上登录成功后先由 Login Acknowledged 进入 Configuration，配置完成后再切到 Play
+        if (gameConnection.ProtocolVersion < EnumProtocolVersion.V1_20_6)
+        {
+            gameConnection.State = EnumConnectionState.Play;
+        }
     }
 
     /**

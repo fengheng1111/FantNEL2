@@ -25,9 +25,14 @@ public class GamePacketExceptionManager
     private int? _id;
 
     /**
-     * 最后一个通讯的包
+     * 最后一个通讯的包（复用缓冲区，避免每个数据包分配新数组加剧 GC）
      */
     private byte[]? _buffer;
+
+    /**
+     * 最后一个通讯的包有效长度
+     */
+    private int _bufferLength;
 
     /**
      * 最后一个通讯的包方向
@@ -51,13 +56,16 @@ public class GamePacketExceptionManager
         lock (_lock)
         {
             var length = byteBuffer.WriterIndex;
-            var snapshot = new byte[length];
+            if (_buffer is null || _buffer.Length < length)
+            {
+                _buffer = new byte[Math.Max(length, 256)];
+            }
             if (length > 0)
             {
-                byteBuffer.GetBytes(0, snapshot, 0, length);
+                byteBuffer.GetBytes(0, _buffer, 0, length);
             }
+            _bufferLength = length;
             _id = id;
-            _buffer = snapshot;
             _direction = direction;
             _state = state;
         }
@@ -87,15 +95,16 @@ public class GamePacketExceptionManager
     {
         lock (_lock)
         {
-            if (_buffer is null || _buffer.Length is 0)
+            if (_buffer is null || _bufferLength is 0)
             {
                 return;
             }
             var fileName = $"id_{_id}_{_state}_{_direction}_{serverId}_{Guid.NewGuid():N}.bin";
             var filePath = Path.Combine(PathUtil.GameExceptionPath, fileName);
             Directory.CreateDirectory(PathUtil.GameExceptionPath);
-            File.WriteAllBytes(filePath, _buffer);
+            File.WriteAllBytes(filePath, _buffer.AsSpan(0, _bufferLength).ToArray());
             _buffer = null;
+            _bufferLength = 0;
         }
     }
 

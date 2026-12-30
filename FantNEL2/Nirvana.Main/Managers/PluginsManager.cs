@@ -33,6 +33,15 @@ public static class PluginsManager
     // 已加载插件状态缓存（含禁用插件）
     private static readonly List<PluginState> PluginStates = [];
 
+    // 启用插件快照缓存：事件派发高频调用，避免每个数据包扫描插件目录并计算 SHA256
+    private static volatile PluginState[]? _enabledStatesCache;
+
+    // 启用插件快照缓存时间（Environment.TickCount64）
+    private static long _enabledStatesCacheAtMs;
+
+    // 启用插件快照缓存有效期（毫秒），保证外部替换插件文件后仍能被发现
+    private const int EnabledStatesCacheTtlMs = 2000;
+
     /**
      * 静态构造函数：清理上次卸载遗留的 .deleted 插件文件
      */
@@ -63,7 +72,37 @@ public static class PluginsManager
      */
     public static PluginState[] GetPluginStates()
     {
-        return [.. GetAllPluginStates().Where(pluginState => pluginState.IsEnabled)];
+        // 高频率调用走缓存快照，避免每个数据包读取插件目录与计算插件文件 SHA256
+        var now = Environment.TickCount64;
+        var cache = _enabledStatesCache;
+        if (cache is not null && now - Volatile.Read(ref _enabledStatesCacheAtMs) < EnabledStatesCacheTtlMs)
+        {
+            return cache;
+        }
+        lock (Lock)
+        {
+            now = Environment.TickCount64;
+            cache = _enabledStatesCache;
+            if (cache is not null && now - _enabledStatesCacheAtMs < EnabledStatesCacheTtlMs)
+            {
+                return cache;
+            }
+            cache = [.. GetAllPluginStates().Where(pluginState => pluginState.IsEnabled)];
+            _enabledStatesCache = cache;
+            Volatile.Write(ref _enabledStatesCacheAtMs, now);
+            return cache;
+        }
+    }
+
+    /**
+     * 清空启用插件快照缓存（插件安装、卸载、启禁用后立即生效）
+     */
+    private static void InvalidateEnabledStatesCache()
+    {
+        lock (Lock)
+        {
+            _enabledStatesCache = null;
+        }
     }
 
     /**
@@ -433,6 +472,7 @@ public static class PluginsManager
             File.Move(pluginState.FilePath, GetDeletedFilePath(pluginState.FilePath));
             // 从插件状态列表中移除插件
             PluginStates.Remove(pluginState);
+            InvalidateEnabledStatesCache();
             // 清除禁用记录
             // ReSharper disable once InvertIf
             if (clearDisabledRecord)
@@ -726,6 +766,7 @@ public static class PluginsManager
             return;
         }
         pluginState.IsEnabled = false;
+        InvalidateEnabledStatesCache();
         // 持久化禁用状态
         AddDisabledPluginId(id);
     }
@@ -770,6 +811,7 @@ public static class PluginsManager
             Log.Error(e, "获取插件依赖失败，跳过依赖启用: {Id}", id);
         }
         pluginState.IsEnabled = true;
+        InvalidateEnabledStatesCache();
         // 持久化启用状态
         RemoveDisabledPluginId(id);
     }
