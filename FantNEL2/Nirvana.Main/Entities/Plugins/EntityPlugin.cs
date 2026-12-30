@@ -33,6 +33,12 @@ public class EntityPlugin
     public required string Description { get; init; }
 
     /**
+     * 插件标签
+     */
+    [JsonPropertyName("tag")]
+    public required string Tag { get; init; }
+
+    /**
      * 插件状态
      * 1:已启用 2:已禁用 3:已删除
      */

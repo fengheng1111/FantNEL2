@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
-using Nirvana.Development.Utils;
+using Nirvana.Development.Enums;
 using Nirvana.Main.Models.Yggdrasil;
 using Serilog;
 

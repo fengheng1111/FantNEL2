@@ -52,6 +52,7 @@ public class EntityPluginStatus
                 Name = plugin.Name,
                 Version = plugin.Version,
                 Description = plugin.Description,
+                Tag = plugin.Tag,
                 Status = plugin.Status,
                 IsOfficial = plugin.IsOfficial,
                 DownloadCount = plugin.DownloadCount,

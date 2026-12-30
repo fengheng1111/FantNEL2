@@ -40,5 +40,11 @@ public enum EnumProtocolVersion
     V1_21_8 = 772, // 1.21.8
 
     // ReSharper disable once InconsistentNaming
+    V1_21_9 = 773, // 1.21.9
+
+    // ReSharper disable once InconsistentNaming
+    V1_21_11 = 774, // 1.21.11
+
+    // ReSharper disable once InconsistentNaming
     V1_12_10 = 767 // 1.12.10
 }

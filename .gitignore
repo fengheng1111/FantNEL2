@@ -10,3 +10,9 @@
 # IDE
 /.idea/
 /FantNEL2/.idea/
+
+# AntiCheat compat plugin
+/AntiCheatCompat/
+
+# Blazor
+.blarc

@@ -155,7 +155,15 @@ public static class EventManager
      */
     private static T? GetAttribute<T>(Type type, MethodInfo? method = null) where T : Attribute
     {
-        return method is null ? type.GetCustomAttribute<T>(true) : GetAttribute<T>(method);
+        if (method is not null)
+        {
+            var methodAttribute = GetAttribute<T>(method);
+            if (methodAttribute is not null)
+            {
+                return methodAttribute;
+            }
+        }
+        return type.GetCustomAttribute<T>(true);
     }
 
     /**

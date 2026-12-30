@@ -40,6 +40,16 @@ public class GameConnection(EntityGameInterceptor gameInterceptor, InterceptorSe
     public readonly EntityGameInterceptor GameInterceptor = gameInterceptor;
 
     /**
+     * 服务器ID
+     */
+    public override string ServerId => GameInterceptor.ServerId;
+
+    /**
+     * 日志标签
+     */
+    public override string LogTag => GameInterceptor.GetLogTag();
+
+    /**
      * 游戏连接工作线程组
      */
     private MultithreadEventLoopGroup? _workerGroup;
@@ -169,6 +179,20 @@ public class GameConnection(EntityGameInterceptor gameInterceptor, InterceptorSe
 
         // 事件拦截了数据包，不转发
         if (packet)
+        {
+            return;
+        }
+
+        // 触发原始数据包事件，允许插件按包内容检查未指定包 ID 的数据包
+        var rawHandled = EventsManager.TriggerRawEvent(State, direction, GameInterceptor.ServerId, ProtocolVersion, id, () =>
+        {
+            buffer.ResetReaderIndex();
+            id = buffer.ReadVarIntFromBuffer();
+            return buffer;
+        }, this);
+
+        // 原始数据包事件拦截了数据包，不转发
+        if (rawHandled)
         {
             return;
         }

@@ -1,3 +1,4 @@
+using DotNetty.Buffers;
 using DotNetty.Transport.Channels;
 using Nirvana.Development.Enums;
 
@@ -27,6 +28,28 @@ public abstract class BGameConnection
      * 协议版本
      */
     public EnumProtocolVersion ProtocolVersion = EnumProtocolVersion.None;
+
+    /**
+     * 服务器ID
+     */
+    // ReSharper disable once UnusedMember.Global
+    public abstract string ServerId { get; }
+
+    /**
+     * 日志标签
+     */
+    // ReSharper disable once UnusedMember.Global
+    public abstract string LogTag { get; }
+
+    /**
+     * 向玩家客户端发送数据包缓冲区
+     * @param buffer 完整数据包缓冲区（包含包 ID）
+     */
+    // ReSharper disable once UnusedMember.Global
+    public void SendToClient(IByteBuffer buffer)
+    {
+        ClientChannel?.WriteAndFlushAsync(buffer);
+    }
 
     /**
      * 启用连接加密

@@ -75,7 +75,7 @@ async function install() {
 function back() {
   // 离开详情时清除记录，让「插件商城」入口回到列表
   clearRememberedPluginStoreId()
-  history.length > 1 ? history.back() : window.location.assign('#/plugin-store')
+  router.push({ name: 'plugin-store' })
 }
 </script>
 
@@ -103,20 +103,21 @@ function back() {
               <FontAwesomeIcon :icon="faPuzzlePiece" />
             </div>
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="m-0 text-[20px] font-bold tracking-tight text-fant-text">{{ detail.plugin.name }}</h2>
+              <h2 class="m-0 text-[20px] font-bold tracking-tight text-fant-text">{{ detail.plugin.name }}</h2>
+              <p class="mt-1 text-xs text-fant-text-mute">作者 · {{ detail.plugin.authorName }}</p>
+              <div class="mt-1.5 flex flex-wrap items-center gap-2">
                 <span v-if="detail.plugin.isOfficial === 1" class="fant-badge bg-fant-cyan/10 text-fant-cyan">官方</span>
                 <span v-else class="fant-badge bg-fant-violet/10 text-fant-violet">第三方插件</span>
+                <span v-if="detail.plugin.tag" class="fant-badge break-all bg-fant-emerald/10 text-fant-emerald">{{ detail.plugin.tag }}</span>
               </div>
-              <p class="mt-1 text-xs text-fant-text-mute">作者 · {{ detail.plugin.authorName }}</p>
             </div>
           </div>
-          <p class="m-0 mb-4 whitespace-pre-line text-[13px] leading-relaxed text-fant-text-dim selectable">{{ detail.plugin.description }}</p>
           <div class="flex flex-wrap gap-4 rounded-[12px] border border-fant-border-soft bg-[var(--tint-weak)] p-3 text-xs text-fant-text-dim">
             <div class="flex items-center gap-1.5"><FontAwesomeIcon :icon="faCodeBranch" /> v{{ detail.plugin.version }}</div>
             <div class="flex items-center gap-1.5"><FontAwesomeIcon :icon="faCalendar" /> {{ detail.plugin.createdAt }}</div>
             <div class="flex items-center gap-1.5"><FontAwesomeIcon :icon="faDownload" /> {{ formatCount(detail.plugin.downloadCount) }}</div>
           </div>
+          <p class="m-0 mt-4 whitespace-pre-line text-[13px] leading-relaxed text-fant-text-dim selectable">{{ detail.plugin.description }}</p>
         </GlassCard>
 
         <div class="flex flex-col gap-4">

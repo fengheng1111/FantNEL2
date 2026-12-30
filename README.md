@@ -56,8 +56,7 @@ npm run dev
 2. 启动后端（开发模式下关闭更新检查，并指定页面地址为 Vite 开发服务器）：
 
 ```bash
-dotnet run --project FantNEL2/FantNEL2.Desktop -- \
-  --update_false --update_ui_false --splash_uri http://localhost:5173/
+dotnet run --project FantNEL2/FantNEL2.Desktop -- --update_false --update_ui_false --splash_uri http://localhost:5173/
 ```
 
 Vite 已将 `/api` 代理至 `http://localhost:13521`。若需调试构建后的前端页面，可执行 `./vue-build.command` 重新生成 `fantnel-src/dist`，并在启动时附带 `--update_static_false` 避免启动更新覆盖本地构建产物。
@@ -75,20 +74,24 @@ Vite 已将 `/api` 代理至 `http://localhost:13521`。若需调试构建后的
 
 ## 📦 构建
 
-```bash
-# 构建前端（产物位于 fantnel-src/dist）
-./vue-build.command
+以下命令在仓库根目录执行（Windows 下直接粘贴到 cmd / PowerShell 即可；请先安装 .NET SDK 10.0）。
 
-# 发布后端（Portable / Release，产物位于 FantNEL2/FantNEL2.Desktop/bin/Release/net10.0/publish）
-dotnet publish FantNEL2/FantNEL2.Desktop/FantNEL2.Desktop.csproj \
-  -c Release -f net10.0 \
-  -o FantNEL2/FantNEL2.Desktop/bin/Release/net10.0/publish
+构建前端（产物位于 `fantnel-src/dist`）：
+
+```bash
+cd fantnel-src && npm install && npm run build
+```
+
+发布后端（Portable / Release，产物位于 `FantNEL2/FantNEL2.Desktop/bin/Release/net10.0/publish`）：
+
+```bash
+dotnet publish FantNEL2/FantNEL2.Desktop/FantNEL2.Desktop.csproj -c Release -f net10.0 -o FantNEL2/FantNEL2.Desktop/bin/Release/net10.0/publish
 ```
 
 增量更新文件比对：
 
 ```bash
-./update-check.command
+python update-check.py
 ```
 
 该脚本会将本地 publish 目录与远端更新清单中 SHA256 不一致的文件复制到 `update/` 目录，便于发布差异更新。
@@ -112,7 +115,7 @@ dotnet publish FantNEL2/FantNEL2.Desktop/FantNEL2.Desktop.csproj \
 ## 🌐 官方资源
 
 - **官方网站**: <https://npyyds.top/>
-- **Gitea 镜像仓库**: <https://git.npyyds.top/nirvana/FantNEL2>
+- **Gitea 主仓库**: <https://git.npyyds.top/nirvana/FantNEL2>
 - **Gitee 镜像仓库**: <https://gitee.com/fengheng1111/FantNEL2>
 - **GitHub 镜像仓库**: <https://github.com/fengheng1111/FantNEL2>
 

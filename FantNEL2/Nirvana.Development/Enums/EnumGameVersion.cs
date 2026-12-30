@@ -1,4 +1,4 @@
-namespace Nirvana.Development.Utils;
+namespace Nirvana.Development.Enums;
 
 /**
  * 游戏版本 ID 常量（网易我的世界版本号编码）

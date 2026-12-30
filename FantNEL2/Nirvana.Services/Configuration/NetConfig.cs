@@ -50,7 +50,7 @@ public static class NetConfig
         return IsConfigExpired(() =>
         {
             _updateConfigLastUpdateTime = Environment.TickCount;
-            _updateConfig = X19Extensions.Nirvana.Get<EntityUpdate>("/api/v1/fulcrum/update-config");
+            _updateConfig = X19Extensions.Nirvana.Get<EntityUpdate>("/api/v1/fantnel/update-config");
             return _updateConfig;
         }, _updateConfig, _updateConfigLastUpdateTime);
     }

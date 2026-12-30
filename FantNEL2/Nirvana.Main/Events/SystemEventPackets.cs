@@ -149,14 +149,35 @@ public static class SystemEventPackets
     }
 
     /**
-     * 开始配置阶段事件：V1_20_6 及以上将连接状态切换到 Configuration
+     * 开始配置阶段事件：1.20.6 及以上将连接状态切换到 Configuration
      * @param gameConnection 游戏连接
      */
     [Packet(EnumConnectionState.Play, EnumPacketDirection.ClientBound, 105)]
     public static void StartConfiguration(GameConnection gameConnection)
     {
+        // 1.21.9 及以上的 Start Configuration 包 ID 变更为 0x74，由单独事件处理
+        // ReSharper disable once ConvertIfStatementToSwitchStatement
+        if (gameConnection.ProtocolVersion >= EnumProtocolVersion.V1_21_9)
+        {
+            return;
+        }
         // ReSharper disable once InvertIf
         if (gameConnection.ProtocolVersion >= EnumProtocolVersion.V1_20_6)
+        {
+            gameConnection.State = EnumConnectionState.Configuration;
+            Log.Information("Starting Configuration");
+        }
+    }
+
+    /**
+     * 开始配置阶段事件 1.21.9 及以上：客户端收到 Start Configuration (0x74) 后切换到 Configuration 状态
+     * @param gameConnection 游戏连接
+     */
+    [Packet(EnumConnectionState.Play, EnumPacketDirection.ClientBound, 116)]
+    public static void StartConfiguration1(GameConnection gameConnection)
+    {
+        // ReSharper disable once InvertIf
+        if (gameConnection.ProtocolVersion >= EnumProtocolVersion.V1_21_9)
         {
             gameConnection.State = EnumConnectionState.Configuration;
             Log.Information("Starting Configuration");

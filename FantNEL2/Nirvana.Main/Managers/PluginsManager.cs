@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -7,6 +8,7 @@ using System.Threading.Tasks;
 using Nirvana.Common.Configuration.AppConfigs;
 using Nirvana.Common.Models;
 using Nirvana.Common.Utils;
+using Nirvana.Common.Utils.Errors;
 using Nirvana.Development;
 using Nirvana.Main.Entities.Plugins;
 using Nirvana.Main.Interceptor;
@@ -280,7 +282,17 @@ public static class PluginsManager
             try
             {
                 // 先获取商店最新版本信息，仅在不一致时才安装，避免无更新时进入安装流程
-                var plugin = await GetEntityPluginById(id);
+                EntityPlugin plugin;
+                try
+                {
+                    plugin = await GetEntityPluginById(id);
+                }
+                catch (CodeException)
+                {
+                    // 本地自编译/未上架插件在商店中不存在，跳过自动更新
+                    Log.Information("[自动更新] 跳过未上架的本地插件: {Id}", id);
+                    continue;
+                }
                 var installedPluginState = GetPluginStateById(id);
                 if (installedPluginState is not null && string.Equals(installedPluginState.Sha256, plugin.DownloadSha256, StringComparison.OrdinalIgnoreCase))
                 {
@@ -342,13 +354,14 @@ public static class PluginsManager
         var tempFileName = $"{plugin.DownloadSha256}_{Guid.NewGuid():N}.dll";
         // 临时文件路径
         var tempFilePath = Path.Combine(tempPath, tempFileName);
+        // 创建主队列任务
+        var mainQueueTask = new EntityMainQueueTask
+        {
+            Name = $"安装插件|{plugin.Name}",
+            Status = MainQueueTaskStatusEnum.Running
+        };
         try
         {
-            // 创建主队列任务
-            var mainQueueTask = new EntityMainQueueTask
-            {
-                Name = $"安装插件|{plugin.Name}"
-            };
             // 添加主队列任务
             MainQueueTaskManager.AddMainQueueTask(mainQueueTask);
             // 下载插件
@@ -376,9 +389,14 @@ public static class PluginsManager
                 // 移动临时文件到插件目录
                 File.Move(tempFilePath, filePath);
             }
+            // 标记队列任务完成
+            mainQueueTask.Status = MainQueueTaskStatusEnum.Completed;
+            mainQueueTask.SetDownloadProgress(100);
         }
         catch (Exception e)
         {
+            // 异常未被处理时队列会一直停留在运行中，这里统一标记为失败并记录日志
+            mainQueueTask.Status = MainQueueTaskStatusEnum.Failed;
             Log.Error(e, "安装插件失败: {Plugin}", plugin.Name);
             // 清理临时文件
             try
@@ -502,14 +520,53 @@ public static class PluginsManager
      */
     public static async Task<EntityPluginStatus> GetEntityPluginStatusById(int id)
     {
-        // 获取插件信息
-        var plugin = await GetEntityPluginById(id);
-        // 获取插件状态
         var pluginState = GetPluginStateById(id);
+        EntityPlugin plugin;
+        try
+        {
+            // 获取商店插件信息
+            plugin = await GetEntityPluginById(id);
+        }
+        catch (CodeException) when (pluginState is not null)
+        {
+            // 商店中不存在的本地插件，使用本地元数据构造信息
+            plugin = CreateLocalPluginEntity(id, pluginState);
+        }
         // 检查所有层级依赖是否可用
         var dependenciesAvailable = await AreDependenciesAvailable(plugin);
         // 创建插件状态
         return EntityPluginStatus.Create(plugin, pluginState, dependenciesAvailable);
+    }
+
+    /**
+     * 为未上架的本地插件构造插件信息
+     * @param id 插件ID
+     * @param pluginState 本地插件状态
+     * @return 插件信息
+     */
+    private static EntityPlugin CreateLocalPluginEntity(int id, PluginState pluginState)
+    {
+        var pluginId = GetPluginId(pluginState);
+        var fileInfo = new FileInfo(pluginState.FilePath);
+        var updatedAt = fileInfo.Exists ? fileInfo.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) : string.Empty;
+        return new EntityPlugin
+        {
+            Id = id,
+            Name = Path.GetFileNameWithoutExtension(pluginState.FilePath),
+            Version = pluginId?.Version ?? string.Empty,
+            Description = "本地插件（未上架）",
+            Tag = string.Empty,
+            Status = 1,
+            IsOfficial = 2,
+            DownloadCount = 0,
+            AuthorName = "本地",
+            DownloadUrl = string.Empty,
+            DownloadSha256 = pluginState.Sha256,
+            FileSize = fileInfo.Exists ? (int)fileInfo.Length : null,
+            CreatedAt = updatedAt,
+            UpdatedAt = updatedAt,
+            Dependencies = []
+        };
     }
 
     /**
@@ -555,7 +612,31 @@ public static class PluginsManager
             }
             pluginIds.Add(pluginId.Id);
         }
-        return await GetEntityPluginsByIds([.. pluginIds]);
+        if (pluginIds.Count is 0)
+        {
+            return [];
+        }
+        try
+        {
+            return await GetEntityPluginsByIds([.. pluginIds]);
+        }
+        catch (CodeException)
+        {
+            // 批量查询中存在未上架的本地插件时，逐条查询存在的插件，未上架的跳过
+            var plugins = new List<EntityPlugin>();
+            foreach (var pluginId in pluginIds)
+            {
+                try
+                {
+                    plugins.Add(await GetEntityPluginById(pluginId));
+                }
+                catch (CodeException)
+                {
+                    // 跳过未上架的本地插件
+                }
+            }
+            return [.. plugins];
+        }
     }
 
     /**
@@ -710,6 +791,7 @@ public static class PluginsManager
             {
                 continue;
             }
+            var matched = false;
             // ReSharper disable once LoopCanBeConvertedToQuery
             foreach (var plugin in plugins)
             {
@@ -720,8 +802,15 @@ public static class PluginsManager
                     var dependenciesAvailable = await AreDependenciesAvailable(plugin);
                     var status = EntityPluginStatus.Create(plugin, state, dependenciesAvailable);
                     statuses.Add(status);
+                    matched = true;
                     break;
                 }
+            }
+            if (!matched)
+            {
+                // 商店中不存在的本地插件，使用本地元数据展示
+                var localPlugin = CreateLocalPluginEntity(pluginId.Id, state);
+                statuses.Add(EntityPluginStatus.Create(localPlugin, state, true));
             }
         }
         return [.. statuses];

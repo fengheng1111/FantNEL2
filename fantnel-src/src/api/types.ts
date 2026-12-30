@@ -301,6 +301,8 @@ export interface PluginInfo {
   name: string
   version: string
   description: string
+  /** 插件标签 */
+  tag: string
   /** 插件状态：1 已启用 / 2 已禁用 / 3 已删除 */
   status: number
   /** 是否官方插件 */

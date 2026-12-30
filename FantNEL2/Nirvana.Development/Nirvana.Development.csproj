@@ -15,6 +15,7 @@
 
     <ItemGroup>
       <Folder Include="Packet/Login/Client/" />
+      <Folder Include="Utils\" />
     </ItemGroup>
 
 

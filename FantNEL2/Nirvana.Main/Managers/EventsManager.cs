@@ -60,6 +60,28 @@ public static class EventsManager
     }
 
     /**
+     * 触发原始数据包事件，按连接状态、方向与协议版本匹配数据包特性，不限定包 ID
+     * @param connectionState 连接状态
+     * @param direction 数据包方向
+     * @param gameId 游戏ID
+     * @param protocolVersion 协议版本
+     * @param parameters 事件参数
+     * @return 是否已由某个事件方法处理（返回 true 时停止后续处理）
+     */
+    public static bool TriggerRawEvent(EnumConnectionState connectionState, EnumPacketDirection direction, string gameId, EnumProtocolVersion protocolVersion, params object?[] parameters)
+    {
+        lock (PacketLock)
+        {
+            return TriggerEvent<RawPacketAttribute>(
+                gameId,
+                attribute => attribute.ConnectionState == connectionState &&
+                             attribute.Direction == direction &&
+                             (attribute.ProtocolVersions.Length is 0 || attribute.ProtocolVersions.Contains(EnumProtocolVersion.All) || attribute.ProtocolVersions.Contains(protocolVersion)),
+                parameters);
+        }
+    }
+
+    /**
      * 判断数据包特性是否匹配本次数据包事件
      * @param attribute 数据包特性
      * @param connectionState 连接状态

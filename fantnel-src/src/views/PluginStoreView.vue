@@ -60,7 +60,12 @@ function open(item: PluginInfo) {
             </div>
             <div class="min-w-0 flex-1">
               <div class="truncate text-[14px] font-semibold tracking-tight text-fant-text">{{ p.name }}</div>
-              <div class="mt-0.5 truncate text-[11px] text-fant-text-mute">{{ p.authorName }}</div>
+              <div class="mt-1 flex items-center gap-1.5">
+                <span v-if="p.isOfficial === 1" class="fant-badge shrink-0 bg-fant-cyan/10 text-fant-cyan">官方</span>
+                <span v-else class="fant-badge shrink-0 bg-fant-violet/10 text-fant-violet">第三方插件</span>
+                <span v-if="p.tag" class="fant-badge shrink-0 bg-fant-cyan/10 text-fant-cyan">{{ p.tag.slice(0, 4) }}</span>
+              </div>
+              <div class="mt-0.5 truncate text-[11px] text-fant-text-mute">作者 · {{ p.authorName }}</div>
             </div>
             <div class="fant-badge shrink-0 bg-fant-amber/10 text-fant-amber">
               <FontAwesomeIcon :icon="faDownload" />

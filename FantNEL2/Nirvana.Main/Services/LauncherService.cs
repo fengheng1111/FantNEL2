@@ -309,7 +309,7 @@ public class LauncherService : GameSetupService
                 ModPath = $"{gameAuthItem.ItemId}@{gameAuthItem.MTypeId}@{gameAuthItem.EntityId}.jar",
                 Id = $"{gameAuthItem.ItemId}@{gameAuthItem.MTypeId}@{gameAuthItem.EntityId}.jar",
                 Iid = gameAuthItem.ItemId,
-                Md5 = subEntity.JarMd5.ToUpper()
+                Md5 = subEntity.JarMd5.ToUpperInvariant()
             }));
         }
         return [.. modList];
@@ -421,8 +421,7 @@ public class LauncherService : GameSetupService
         MainQueueTask.Status = MainQueueTaskStatusEnum.Running;
 
         // 版本资源按游戏版本串行
-        using (await AsyncKeyedLock.AcquireAsync(
-                   AsyncKeyedLock.Keys.GameVersion(gameVersionId)))
+        using (await AsyncKeyedLock.AcquireAsync(AsyncKeyedLock.Keys.GameVersion(gameVersionId)))
         {
             ThrowIfCancelled();
             // 检查基础资源和补丁资源
@@ -440,8 +439,7 @@ public class LauncherService : GameSetupService
         }
         else
         {
-            using (await AsyncKeyedLock.AcquireAsync(
-                       AsyncKeyedLock.Keys.Server(Launcher.ServerId)))
+            using (await AsyncKeyedLock.AcquireAsync(AsyncKeyedLock.Keys.Server(Launcher.ServerId)))
             {
                 ThrowIfCancelled();
                 // 获取游戏模组信息
